@@ -1,0 +1,24 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+.springBeans
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Claude Code machine-local settings (not meant to be shared)
+.claude/settings.local.json
+
+# NOTE: logs/ and *.log are deliberately NOT ignored:
+# a later step of this POC commits a captured runtime log file.

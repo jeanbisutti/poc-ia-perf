@@ -1,0 +1,14 @@
+# Workaround for https://github.com/quick-perf/quickperf/issues/196
+#
+# org.quickperf:quick-perf-springboot2-sql-starter 1.1.0 registers its auto-configuration
+# only through the legacy META-INF/spring.factories mechanism, which Spring Boot 3 ignores
+# for auto-configuration. Without this file the QuickPerf DataSource proxy would never be
+# installed in tests, no SQL would be recorded, and SQL annotations such as
+# @ExpectSelect(1) would fail with a count of 0.
+#
+# QuickPerfProxyBeanAutoConfiguration itself is Spring Boot 3 compatible: it only wires
+# org.quickperf.spring.sql.QuickPerfSqlConfig / QuickPerfProxyBeanPostProcessor around
+# javax.sql.DataSource, which is part of the JDK.
+#
+# Proven by com.poc.QuickPerfIssue196WorkaroundSmokeTest.
+org.quickperf.spring.boot.QuickPerfProxyBeanAutoConfiguration

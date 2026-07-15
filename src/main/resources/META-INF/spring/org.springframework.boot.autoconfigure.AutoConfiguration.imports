@@ -1,0 +1,14 @@
+# QuickPerf live 0.12 (quick-perf-live-springboot2) registers its auto-configurations
+# only through the legacy META-INF/spring.factories mechanism, which Spring Boot 3 no
+# longer reads for auto-configuration. Its WebLiveAutoconfiguration is javax.servlet
+# based and cannot run on Spring Boot 3 anyway. This file therefore registers:
+#
+# 1) QuickPerf live's own DataSource proxy auto-configuration, reused UNCHANGED from the
+#    quick-perf-live-springboot2 0.12 jar (it is servlet-free: it only wires
+#    org.quickperf.spring.sql.QuickPerfSqlConfig / QuickPerfProxyBeanPostProcessor and
+#    uses javax.sql.DataSource, which is part of the JDK):
+org.quickperf.web.spring.DatasourceProxyAutoConfiguration
+#
+# 2) The local Spring Boot 3 (jakarta) bridge replacing the javax.servlet based
+#    WebLiveAutoconfiguration / QuickPerf*RequestServletFilter of quickperf-live 0.12:
+com.poc.quickperf.QuickPerfLiveSpringBoot3BridgeAutoConfiguration

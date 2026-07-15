@@ -17,25 +17,18 @@ public class PlayerService {
     }
 
     /**
-     * DELIBERATE N+1 SELECT (this POC is the "broken" baseline on purpose):
-     * <ol>
-     *   <li>{@code findAll()} executes 1 SELECT loading all players;</li>
-     *   <li>mapping each player to a DTO touches the LAZY {@code team} to-one
-     *       association, which initializes each team proxy with 1 additional SELECT
-     *       per distinct team.</li>
-     * </ol>
-     * With 25 seeded players spread over 10 teams this request executes
-     * 1 + 10 = 11 SELECT statements.
-     * Do not "fix" this here: QuickPerf live must detect it at runtime.
+     * N+1 fix (SKILL.md "jpa-nplus1-fix", Fix 1 — DTO projection, the decision-table
+     * choice for a read-only list/API response): the endpoint is served by ONE JPQL
+     * constructor-expression query building the {@link PlayerDto}s directly from
+     * scalars (player id/name + LEFT-JOINed team name). No managed entities are
+     * loaded, so no lazy {@code team} proxies exist and the former N+1 (1 SELECT for
+     * the players + 1 SELECT per distinct team = 11 SELECT with the 10 seeded teams)
+     * is structurally impossible: the request now needs exactly 1 SELECT regardless
+     * of the row count.
      */
     @Transactional(readOnly = true)
     public List<PlayerDto> getPlayersWithTeamName() {
-        return playerRepository.findAll().stream()
-                .map(player -> new PlayerDto(
-                        player.getId(),
-                        player.getName(),
-                        player.getTeam().getName()))        // lazy to-one -> 1 SELECT per distinct team
-                .toList();
+        return playerRepository.findPlayerDtos();
     }
 
 }

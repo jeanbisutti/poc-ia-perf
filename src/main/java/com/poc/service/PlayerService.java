@@ -17,14 +17,25 @@ public class PlayerService {
     }
 
     /**
-     * N+1 select fixed via SKILL.md Fix 1 (DTO projection): a single JPQL
-     * constructor-expression query joining {@code Player} to {@code Team} replaces
-     * {@code findAll()} + one lazy to-one SELECT per distinct team
-     * (11 SELECT -> 1 SELECT with the seed data).
+     * DELIBERATE N+1 SELECT (this POC is the "broken" baseline on purpose):
+     * <ol>
+     *   <li>{@code findAll()} executes 1 SELECT loading all players;</li>
+     *   <li>mapping each player to a DTO touches the LAZY {@code team} to-one
+     *       association, which initializes each team proxy with 1 additional SELECT
+     *       per distinct team.</li>
+     * </ol>
+     * With 25 seeded players spread over 10 teams this request executes
+     * 1 + 10 = 11 SELECT statements.
+     * Do not "fix" this here: QuickPerf live must detect it at runtime.
      */
     @Transactional(readOnly = true)
     public List<PlayerDto> getPlayersWithTeamName() {
-        return playerRepository.findPlayerDtos();
+        return playerRepository.findAll().stream()
+                .map(player -> new PlayerDto(
+                        player.getId(),
+                        player.getName(),
+                        player.getTeam().getName()))        // lazy to-one -> 1 SELECT per distinct team
+                .toList();
     }
 
 }

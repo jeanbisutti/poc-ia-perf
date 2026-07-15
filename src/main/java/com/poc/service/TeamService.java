@@ -1,12 +1,15 @@
 package com.poc.service;
 
-import com.poc.domain.Player;
+import com.poc.repository.TeamPlayerRow;
 import com.poc.repository.TeamRepository;
 import com.poc.web.TeamDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class TeamService {
@@ -18,25 +21,27 @@ public class TeamService {
     }
 
     /**
-     * DELIBERATE N+1 SELECT (this POC is the "broken" baseline on purpose):
-     * <ol>
-     *   <li>{@code findAll()} executes 1 SELECT loading all teams;</li>
-     *   <li>mapping each team to a DTO touches the LAZY {@code players} collection,
-     *       which initializes it with 1 additional SELECT per team.</li>
-     * </ol>
-     * With 10 seeded teams this request executes 1 + 10 = 11 SELECT statements.
-     * Do not "fix" this here: QuickPerf live must detect it at runtime.
+     * N+1 fix (SKILL.md "jpa-nplus1-fix", Fix 1 — DTO projection, the decision-table
+     * choice for a read-only list/API response): the endpoint is served by ONE flat
+     * constructor-expression query (team id/name + player name, LEFT JOIN so a team
+     * without players keeps an empty list) whose rows are grouped in memory into
+     * {@link TeamDto}s. No managed entities are loaded, so no lazy proxies exist and
+     * the former N+1 (1 SELECT for the teams + 1 SELECT per team for the lazy
+     * {@code players} collection = 11 SELECT with the 10 seeded teams) is structurally
+     * impossible: the request now needs exactly 1 SELECT regardless of the row count.
      */
     @Transactional(readOnly = true)
     public List<TeamDto> getTeamsWithPlayerNames() {
-        return teamRepository.findAll().stream()
-                .map(team -> new TeamDto(
-                        team.getId(),
-                        team.getName(),
-                        team.getPlayers().stream()          // lazy collection -> 1 SELECT per team
-                                .map(Player::getName)
-                                .toList()))
-                .toList();
+        Map<Long, TeamDto> teamsById = new LinkedHashMap<>();
+        for (TeamPlayerRow row : teamRepository.findTeamPlayerRows()) {
+            TeamDto team = teamsById.computeIfAbsent(
+                    row.teamId(),
+                    id -> new TeamDto(id, row.teamName(), new ArrayList<>()));
+            if (row.playerName() != null) {
+                team.players().add(row.playerName());
+            }
+        }
+        return new ArrayList<>(teamsById.values());
     }
 
 }

@@ -144,3 +144,39 @@ src/test/java/com/poc/
 src/test/resources/
   META-INF/spring/...AutoConfiguration.imports   (issue #196 workaround)
 ```
+
+## Fixing the detected N+1 selects
+
+Step 3 of the POC closes the loop with a reusable Claude Code slash command,
+[`.claude/commands/fix-n-plus-one.md`](.claude/commands/fix-n-plus-one.md). In a Claude
+Code session opened at the repository root:
+
+```
+/fix-n-plus-one                      # analyzes the default logs/quickperf-live.log
+/fix-n-plus-one path/to/other.log    # analyzes another QuickPerf live capture
+```
+
+The command is log-driven: it extracts every `N+1 select suspicion` block from the log,
+deduplicates repeated calls to the same endpoint, and works through the distinct N+1
+problems one at a time:
+
+1. **Reproduce** — generate a QuickPerf JUnit 5 test (`@QuickPerfTest` +
+   `@SpringBootTest` + MockMvc, following the working pattern of
+   `QuickPerfIssue196WorkaroundSmokeTest`) that performs the exact HTTP call from the
+   log and asserts the *efficient* query count with `@ExpectSelect` (1 for an
+   unpaginated list endpoint). While the N+1 exists the test must fail; it is committed
+   on its own, with QuickPerf's verbatim error message (`you may think that <1> select
+   statement was sent to the database. But there are in fact <11>...`) in the commit
+   body — pinning the broken behavior before any fix.
+2. **Fix** — apply the remediation chosen from the decision table of the
+   `jpa-nplus1-fix` skill ([`SKILL.md`](SKILL.md)) — e.g. a DTO projection for a
+   read-only endpoint — under strict guardrails: never raise `@ExpectSelect` toward the
+   broken count, never disable QuickPerf detection, never touch the `com.poc.quickperf`
+   bridge or the seed data. The reproduction test must then pass and the full
+   `mvn -B test` suite stay green before the fix is committed separately.
+
+The command finishes with an end-to-end verification: rebuild, restart the application,
+replay the logged HTTP calls, and confirm the fresh QuickPerf live output contains no
+`N+1 select suspicion` anymore (with detection still enabled) — then stops the
+application, frees port 8080, and reports endpoints fixed, strategies used, and commits
+created, with a clean git tree.

@@ -1,0 +1,153 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-07-15T15:46:29.871+02:00  INFO 19668 --- [           main] com.poc.PocIaPerfApplication             : Starting PocIaPerfApplication v0.0.1-SNAPSHOT using Java 17.0.8.1 with PID 19668 (C:\code\poc-ia-perf\target\poc-ia-perf-0.0.1-SNAPSHOT.jar started by jeanb in C:\code\poc-ia-perf)
+2026-07-15T15:46:29.887+02:00  INFO 19668 --- [           main] com.poc.PocIaPerfApplication             : No active profile set, falling back to 1 default profile: "default"
+2026-07-15T15:46:30.708+02:00  INFO 19668 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-15T15:46:30.777+02:00  INFO 19668 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 52 ms. Found 2 JPA repository interfaces.
+2026-07-15T15:46:31.005+02:00  WARN 19668 --- [           main] trationDelegate$BeanPostProcessorChecker : Bean 'org.quickperf.spring.sql.QuickPerfSqlConfig' of type [org.quickperf.spring.sql.QuickPerfSqlConfig$$SpringCGLIB$$0] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [quickPerfProxyBeanPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-15T15:46:31.512+02:00  INFO 19668 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-07-15T15:46:31.531+02:00  INFO 19668 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-15T15:46:31.531+02:00  INFO 19668 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-07-15T15:46:31.569+02:00  INFO 19668 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-15T15:46:31.571+02:00  INFO 19668 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1621 ms
+2026-07-15T15:46:31.584+02:00  INFO 19668 --- [           main] rfLiveSpringBoot3BridgeAutoConfiguration : Quickperf Live is enabled (Spring Boot 3 jakarta bridge)
+2026-07-15T15:46:31.584+02:00  INFO 19668 --- [           main] rfLiveSpringBoot3BridgeAutoConfiguration : Quickperf excluded urls: /actuator
+2026-07-15T15:46:31.916+02:00  INFO 19668 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-15T15:46:32.004+02:00  INFO 19668 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.53.Final
+2026-07-15T15:46:32.047+02:00  INFO 19668 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-15T15:46:32.389+02:00  INFO 19668 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-15T15:46:32.432+02:00  INFO 19668 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-15T15:46:32.641+02:00  INFO 19668 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:1618953d-eb88-4a72-9d73-2b2c37fd6329 user=SA
+2026-07-15T15:46:32.644+02:00  INFO 19668 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-15T15:46:32.725+02:00  INFO 19668 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'org.quickperf.sql.config.library.QuickPerfProxyDataSource@6ba0ee4a']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-07-15T15:46:33.417+02:00  INFO 19668 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-15T15:46:33.455+02:00  INFO 19668 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-15T15:46:34.467+02:00  INFO 19668 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-07-15T15:46:34.491+02:00  INFO 19668 --- [           main] com.poc.PocIaPerfApplication             : Started PocIaPerfApplication in 5.103 seconds (process running for 5.547)
+2026-07-15T16:05:53.246+02:00  WARN 19668 --- [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=5m20s291ms501µs900ns).
+2026-07-15T16:06:14.066+02:00  INFO 19668 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-07-15T16:06:14.066+02:00  INFO 19668 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-07-15T16:06:14.066+02:00  INFO 19668 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-07-15T16:06:14.381+02:00  WARN 19668 --- [nio-8080-exec-1] c.p.q.QuickPerfHttpCallWarningLogger     : 
+GET 200 http://localhost:8080/teams
+	* [WARNING] N+1 select suspicion - 11 SELECT
+2026-07-15T16:06:14.381+02:00  INFO 19668 --- [nio-8080-exec-1] c.p.q.QuickPerfHttpCallInfoLogger        : 
+GET 200 http://localhost:8080/teams
+* SQL
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0"], Params:[()]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(1)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(2)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(3)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(4)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(5)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(6)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(7)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(8)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(9)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(10)]
+2026-07-15T16:06:14.474+02:00  WARN 19668 --- [nio-8080-exec-3] c.p.q.QuickPerfHttpCallWarningLogger     : 
+GET 200 http://localhost:8080/teams
+	* [WARNING] N+1 select suspicion - 11 SELECT
+2026-07-15T16:06:14.474+02:00  INFO 19668 --- [nio-8080-exec-3] c.p.q.QuickPerfHttpCallInfoLogger        : 
+GET 200 http://localhost:8080/teams
+* SQL
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0"], Params:[()]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(1)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(2)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(3)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(4)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(5)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(6)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(7)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(8)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(9)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.team_id,p1_0.id,p1_0.name from player p1_0 where p1_0.team_id=?"], Params:[(10)]
+2026-07-15T16:06:14.561+02:00  WARN 19668 --- [nio-8080-exec-5] c.p.q.QuickPerfHttpCallWarningLogger     : 
+GET 200 http://localhost:8080/players
+	* [WARNING] N+1 select suspicion - 11 SELECT
+2026-07-15T16:06:14.561+02:00  INFO 19668 --- [nio-8080-exec-5] c.p.q.QuickPerfHttpCallInfoLogger        : 
+GET 200 http://localhost:8080/players
+* SQL
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.id,p1_0.name,p1_0.team_id from player p1_0"], Params:[()]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(1)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(2)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(3)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(4)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(5)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(6)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(7)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(8)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(9)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(10)]
+2026-07-15T16:06:14.640+02:00  WARN 19668 --- [nio-8080-exec-7] c.p.q.QuickPerfHttpCallWarningLogger     : 
+GET 200 http://localhost:8080/players
+	* [WARNING] N+1 select suspicion - 11 SELECT
+2026-07-15T16:06:14.640+02:00  INFO 19668 --- [nio-8080-exec-7] c.p.q.QuickPerfHttpCallInfoLogger        : 
+GET 200 http://localhost:8080/players
+* SQL
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select p1_0.id,p1_0.name,p1_0.team_id from player p1_0"], Params:[()]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(1)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(2)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(3)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(4)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(5)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(6)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(7)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(8)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(9)]
+
+	Time:0, Success:True, Type:Prepared, Batch:False, QuerySize:1, BatchSize:0, Query:["select t1_0.id,t1_0.name from team t1_0 where t1_0.id=?"], Params:[(10)]

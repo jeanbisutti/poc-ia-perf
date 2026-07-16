@@ -1,11 +1,21 @@
-# poc-ia-perf — N+1 selects detected live by QuickPerf on Spring Boot 3
+# An AI prompt to detect, reproduce and fix N+1 selects from QuickPerf live logs
 
-Proof of concept, step 1 of 3: a deliberately "broken" Spring Boot 3 application whose
-HTTP endpoints each exhibit a distinct **N+1 select problem**, with
-[QuickPerf live](https://github.com/quick-perf/quickperf-live) detecting the N+1 at
-runtime and logging a warning for every offending HTTP call. Later POC steps capture
-those runtime logs and generate a fix workflow (see `SKILL.md` for the remediation
-skill) — so **do not fix the N+1 problems in this step**.
+The goal of this proof of concept is a **reusable AI prompt** — the Claude Code slash
+command [`/fix-n-plus-one`](.claude/commands/fix-n-plus-one.md) — that, driven by a
+[QuickPerf live](https://github.com/quick-perf/quickperf-live) capture, closes the whole
+N+1 loop:
+
+1. **detect** every N+1 select reported in the QuickPerf live logs,
+2. **reproduce** each one with a Spring Boot (`@QuickPerfTest` + `@SpringBootTest` +
+   MockMvc) test that fails while the N+1 exists,
+3. **fix** the N+1 so the reproduction test and the full suite pass and QuickPerf live no
+   longer warns.
+
+To make that demonstrable, this repository ships a deliberately N+1-prone **Spring Boot 3**
+application whose HTTP endpoints each exhibit a distinct **N+1 select problem**, with
+QuickPerf live detecting the N+1 at runtime and logging a warning for every offending HTTP
+call — the raw material the prompt consumes. See [`SKILL.md`](SKILL.md) for the underlying
+remediation skill.
 
 - Spring Boot **3.5.16** (Java 17, jakarta), Maven
 - QuickPerf live **0.12** (`org.quickperf:quick-perf-live-springboot2`) at runtime
@@ -45,45 +55,7 @@ GET 200 http://localhost:8080/teams
 executed SQL statements). Note the warning line starts with a TAB — this is
 QuickPerf live's own report format.
 
-## How QuickPerf live runs on Spring Boot 3 (the bridge)
-
-QuickPerf live's latest release (0.12) targets Spring Boot 2:
-
-* `org.quickperf:quick-perf-live` is only a parent POM — all code is in
-  `org.quickperf:quick-perf-live-springboot2`;
-* its HTTP integration (`QuickPerfBeforeRequestServletFilter`,
-  `QuickPerfAfterRequestServletFilter`) is written against `javax.servlet`, which no
-  longer exists on Spring Boot 3 (jakarta);
-* its auto-configurations are registered in `META-INF/spring.factories`, which
-  Spring Boot 3 ignores.
-
-This project keeps QuickPerf live's own detection code and bridges only what is
-javax-bound, via `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`:
-
-**Reused unchanged from the QuickPerf jars** (servlet-free, loads fine on Spring Boot 3):
-
-* `org.quickperf.web.spring.DatasourceProxyAutoConfiguration` — installs QuickPerf's
-  DataSource proxy (`QuickPerfSqlConfig` / `QuickPerfProxyBeanPostProcessor` /
-  `QuickPerfProxyDataSource` + `net.ttddyy` datasource-proxy) which records every JDBC
-  statement into the thread-local `org.quickperf.sql.SqlRecorderRegistry`;
-* `org.quickperf.web.spring.config.DatabaseConfig` and `UrlConfig` — bind the documented
-  `quickperf.*` properties;
-* the analysis itself: `org.quickperf.sql.select.analysis.SelectAnalysisExtractor` /
-  `SelectAnalysis` over the recorded `SqlExecutions` (this is exactly what the original
-  javax after-filter calls);
-* `org.quickperf.web.spring.HttpContentType` and the public report writer interfaces
-  `QuickPerfHttpCallWarningWriter` / `QuickPerfHttpCallInfoWriter`.
-
-**Replicated in `com.poc.quickperf` because the originals are javax-typed or
-package-private in 0.12** (each class documents which original it mirrors):
-
-* `QuickPerfLiveSpringBoot3BridgeAutoConfiguration` — replaces `WebLiveAutoconfiguration`
-  (same `@ConditionalOnProperty("quickperf.enabled")` activation contract);
-* `QuickPerfLiveHttpFilter` — one jakarta `OncePerRequestFilter` replacing the two javax
-  filters: registers a SQL recorder at request start, runs QuickPerf's analyzers at
-  request end and writes the identical report;
-* `RequestSqlExecutionsRecorder`, `HttpCallReport`, `QuickPerfHttpCallWarningLogger`,
-  `QuickPerfHttpCallInfoLogger` — replicas of package-private glue classes.
+## QuickPerf live runtime configuration
 
 Runtime configuration (see `application.properties`):
 
@@ -94,7 +66,7 @@ quickperf.database.n+1.threshold=3
 quickperf.database.sql.displayed=true
 ```
 
-## Tests and the quickperf issue #196 workaround
+## Tests
 
 Test dependencies (test scope): `spring-boot-starter-test`, `quick-perf-junit5`,
 `quick-perf-springboot2-sql-starter`. `quick-perf-sql-annotations` and `quick-perf-core`
@@ -102,52 +74,13 @@ are declared in compile scope because they are also runtime requirements of
 `quick-perf-live-springboot2` (see the comment in `pom.xml` about Maven "nearest wins"
 scope eclipsing).
 
-The QuickPerf Spring Boot SQL starter registers
-`org.quickperf.spring.boot.QuickPerfProxyBeanAutoConfiguration` (the auto-configuration
-that proxies the `DataSource` so `@ExpectSelect` & co. can count SQL statements) only via
-the legacy `spring.factories` mechanism, which Spring Boot 3 ignores:
-[quick-perf/quickperf#196](https://github.com/quick-perf/quickperf/issues/196).
-
-**Workaround**: the file
-`src/test/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
-registers that auto-configuration explicitly.
-
-**Proof**: `com.poc.QuickPerfIssue196WorkaroundSmokeTest` (`@QuickPerfTest`
-`@SpringBootTest` with `@ExpectSelect(1)`) passes only when the workaround file is
-present; without it QuickPerf records 0 SQL statements and the test fails. The test sets
-`quickperf.enabled=false` so the QuickPerf live runtime integration cannot interfere:
-the starter auto-configuration registered by the workaround file is then the only
-possible source of the DataSource proxy. (With `quickperf.enabled=true` in a test, both
-the live and the test-side auto-configurations import the same `QuickPerfSqlConfig`, so
-Spring still creates a single proxy — no double counting either way.)
-
 ```bash
 mvn test
 ```
 
-## Project layout
+## The prompt: detect, reproduce and fix
 
-```
-src/main/java/com/poc/
-  PocIaPerfApplication.java
-  domain/        Team, Player                (JPA entities, LAZY associations)
-  repository/    TeamRepository, PlayerRepository
-  service/       TeamService, PlayerService  (the deliberate N+1 mappings)
-  web/           TeamController, PlayerController, TeamDto, PlayerDto
-  quickperf/     Spring Boot 3 bridge for QuickPerf live 0.12
-src/main/resources/
-  application.properties                     (quickperf.* runtime configuration)
-  data.sql                                   (seed: 10 teams / 25 players)
-  META-INF/spring/...AutoConfiguration.imports   (registers QuickPerf live on SB3)
-src/test/java/com/poc/
-  QuickPerfIssue196WorkaroundSmokeTest.java
-src/test/resources/
-  META-INF/spring/...AutoConfiguration.imports   (issue #196 workaround)
-```
-
-## Fixing the detected N+1 selects
-
-Step 3 of the POC closes the loop with a reusable Claude Code slash command,
+The reusable prompt lives in
 [`.claude/commands/fix-n-plus-one.md`](.claude/commands/fix-n-plus-one.md). In a Claude
 Code session opened at the repository root:
 
@@ -161,8 +94,8 @@ deduplicates repeated calls to the same endpoint, and works through the distinct
 problems one at a time:
 
 1. **Reproduce** — generate a QuickPerf JUnit 5 test (`@QuickPerfTest` +
-   `@SpringBootTest` + MockMvc, following the working pattern of
-   `QuickPerfIssue196WorkaroundSmokeTest`) that performs the exact HTTP call from the
+   `@SpringBootTest` + MockMvc, following the working pattern of the
+   `*NPlusOneReproductionTest` classes) that performs the exact HTTP call from the
    log and asserts the *efficient* query count with `@ExpectSelect` (1 for an
    unpaginated list endpoint). While the N+1 exists the test must fail; it is committed
    on its own, with QuickPerf's verbatim error message (`you may think that <1> select
@@ -172,7 +105,7 @@ problems one at a time:
    `jpa-nplus1-fix` skill ([`SKILL.md`](SKILL.md)) — e.g. a DTO projection for a
    read-only endpoint — under strict guardrails: never raise `@ExpectSelect` toward the
    broken count, never disable QuickPerf detection, never touch the `com.poc.quickperf`
-   bridge or the seed data. The reproduction test must then pass and the full
+   package or the seed data. The reproduction test must then pass and the full
    `mvn -B test` suite stay green before the fix is committed separately.
 
 The command finishes with an end-to-end verification: rebuild, restart the application,
